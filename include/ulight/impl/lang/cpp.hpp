@@ -169,6 +169,7 @@ constexpr bool is_cpp_feature(Feature_Source source)
     F(c_thread_local, "_Thread_local", keyword, c)                                                 \
     F(gnu_asm, "__asm__", keyword, ext)                                                            \
     F(gnu_attribute, "__attribute__", keyword, ext)                                                \
+    F(gnu_bf16, "__bf16", keyword_type, ext)                                                       \
     F(gnu_extension, "__extension__", keyword, ext)                                                \
     F(gnu_float128, "__float128", keyword_type, ext)                                               \
     F(gnu_float80, "__float80", keyword_type, ext)                                                 \
@@ -176,11 +177,17 @@ constexpr bool is_cpp_feature(Feature_Source source)
     F(gnu_ibm128, "__ibm128", keyword_type, ext)                                                   \
     F(gnu_imag, "__imag__", keyword, ext)                                                          \
     F(ext_int128, "__int128", keyword_type, ext)                                                   \
+    F(ext_int128_t, "__int128_t", keyword_type, ext)                                               \
     F(ext_int16, "__int16", keyword_type, ext)                                                     \
+    F(ext_int16_t, "__int16_t", keyword_type, ext)                                                 \
     F(ext_int256, "__int256", keyword_type, ext)                                                   \
+    F(ext_int256_t, "__int256_t", keyword_type, ext)                                               \
     F(ext_int32, "__int32", keyword_type, ext)                                                     \
+    F(ext_int32_t, "__int32_t", keyword_type, ext)                                                 \
     F(ext_int64, "__int64", keyword_type, ext)                                                     \
+    F(ext_int64_t, "__int64_t", keyword_type, ext)                                                 \
     F(ext_int8, "__int8", keyword_type, ext)                                                       \
+    F(ext_int8_t, "__int8_t", keyword_type, ext)                                                   \
     F(gnu_label, "__label__", keyword, ext)                                                        \
     F(intel_m128, "__m128", keyword_type, ext)                                                     \
     F(intel_m128d, "__m128d", keyword_type, ext)                                                   \
@@ -200,6 +207,11 @@ constexpr bool is_cpp_feature(Feature_Source source)
     F(microsoft_ptr64, "__ptr64", keyword_type, ext)                                               \
     F(gnu_real, "__real__", keyword, ext)                                                          \
     F(gnu_restrict, "__restrict", keyword, ext)                                                    \
+    F(ext_uint128_t, "__uint128_t", keyword_type, ext)                                             \
+    F(ext_uint16_t, "__uint16_t", keyword_type, ext)                                               \
+    F(ext_uint32_t, "__uint32_t", keyword_type, ext)                                               \
+    F(ext_uint64_t, "__uint64_t", keyword_type, ext)                                               \
+    F(ext_uint8_t, "__uint8_t", keyword_type, ext)                                                 \
     F(kw_alignas, "alignas", keyword, c_cpp)                                                       \
     F(kw_alignof, "alignof", keyword, c_cpp)                                                       \
     F(kw_and, "and", keyword, c_cpp)                                                               \
