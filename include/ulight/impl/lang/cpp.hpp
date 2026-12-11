@@ -50,26 +50,44 @@ inline constexpr auto is_cpp_basic
 inline constexpr auto is_cpp_d_char = (is_ascii_set & ~is_cpp_whitespace) - u8'(' - u8')' - u8'\\';
 
 enum struct Feature_Source : Underlying {
-    /// @brief Compiler extensions. Neither standard C nor standard C++.
-    ext,
     /// @brief Standard C features.
-    c,
+    c = 1,
+    /// @brief C compiler extensions.
+    c_ext = 2,
     /// @brief Standard C++ features.
-    cpp,
-    /// @brief Common C and C++ features.
-    c_cpp,
+    cpp = 4,
+    /// @brief Standard C++ features that are C compiler extensions.
+    cpp_std_c_ext = cpp | c_ext,
+    /// @brief C++ compiler extensions.
+    cpp_ext = 8,
+    /// @brief Compiler extensions in either language.
+    ext = c_ext | cpp_ext,
+    /// @brief Standard features common to C and C++.
+    c_cpp = c | cpp,
+    /// @brief Standard C features that are C++ compiler extensions.
+    c_std_cpp_ext = c | cpp_ext,
+    /// @brief Both standards and extensions from both languages.
+    all = c_cpp | ext,
 };
+
+[[nodiscard]]
+constexpr Feature_Source operator|(const Feature_Source lhs, const Feature_Source rhs) noexcept
+{
+    return Feature_Source(Underlying(lhs) | Underlying(rhs));
+}
 
 [[nodiscard]]
 constexpr bool is_c_feature(Feature_Source source)
 {
-    return source == Feature_Source::c || source == Feature_Source::c_cpp;
+    constexpr auto c_sources = Underlying(Feature_Source::c | Feature_Source::c_ext);
+    return (Underlying(source) & c_sources) != 0;
 }
 
 [[nodiscard]]
 constexpr bool is_cpp_feature(Feature_Source source)
 {
-    return source == Feature_Source::cpp || source == Feature_Source::c_cpp;
+    constexpr auto cpp_sources = Underlying(Feature_Source::cpp | Feature_Source::cpp_ext);
+    return (Underlying(source) & cpp_sources) != 0;
 }
 
 #define ULIGHT_CPP_TOKEN_ENUM_DATA(F)                                                              \
@@ -126,25 +144,25 @@ constexpr bool is_cpp_feature(Feature_Source source)
     F(caret, "^", symbol_op, c_cpp)                                                                \
     F(caret_eq, "^=", symbol_op, c_cpp)                                                            \
     F(caret_caret, "^^", symbol_op, cpp)                                                           \
-    F(c_alignas, "_Alignas", keyword, c)                                                           \
-    F(c_alignof, "_Alignof", keyword, c)                                                           \
-    F(c_atomic, "_Atomic", keyword, c_cpp)                                                         \
-    F(c_bitint, "_BitInt", keyword_type, c)                                                        \
-    F(c_bool, "_Bool", keyword_type, c)                                                            \
-    F(c_complex, "_Complex", keyword, c)                                                           \
-    F(c_decimal128, "_Decimal128", keyword_type, c)                                                \
-    F(c_decimal32, "_Decimal32", keyword_type, c)                                                  \
-    F(c_decimal64, "_Decimal64", keyword_type, c)                                                  \
+    F(c_alignas, "_Alignas", keyword, c_std_cpp_ext)                                               \
+    F(c_alignof, "_Alignof", keyword, c_std_cpp_ext)                                               \
+    F(c_atomic, "_Atomic", keyword, c_std_cpp_ext)                                                 \
+    F(c_bitint, "_BitInt", keyword_type, c_std_cpp_ext)                                            \
+    F(c_bool, "_Bool", keyword_type, c_std_cpp_ext)                                                \
+    F(c_complex, "_Complex", keyword, c_std_cpp_ext)                                               \
+    F(c_decimal128, "_Decimal128", keyword_type, c_std_cpp_ext)                                    \
+    F(c_decimal32, "_Decimal32", keyword_type, c_std_cpp_ext)                                      \
+    F(c_decimal64, "_Decimal64", keyword_type, c_std_cpp_ext)                                      \
     F(c_extint, "_ExtInt", keyword_type, ext)                                                      \
-    F(c_float128, "_Float128", keyword_type, c)                                                    \
-    F(c_float128x, "_Float128x", keyword_type, c)                                                  \
-    F(c_float16, "_Float16", keyword_type, c)                                                      \
-    F(c_float32, "_Float32", keyword_type, c)                                                      \
-    F(c_float32x, "_Float32x", keyword_type, c)                                                    \
-    F(c_float64, "_Float64", keyword_type, c)                                                      \
-    F(c_float64x, "_Float64x", keyword_type, c)                                                    \
-    F(c_generic, "_Generic", keyword, c)                                                           \
-    F(c_imaginary, "_Imaginary", keyword, c)                                                       \
+    F(c_float128, "_Float128", keyword_type, c_std_cpp_ext)                                        \
+    F(c_float128x, "_Float128x", keyword_type, c_std_cpp_ext)                                      \
+    F(c_float16, "_Float16", keyword_type, c_std_cpp_ext)                                          \
+    F(c_float32, "_Float32", keyword_type, c_std_cpp_ext)                                          \
+    F(c_float32x, "_Float32x", keyword_type, c_std_cpp_ext)                                        \
+    F(c_float64, "_Float64", keyword_type, c_std_cpp_ext)                                          \
+    F(c_float64x, "_Float64x", keyword_type, c_std_cpp_ext)                                        \
+    F(c_generic, "_Generic", keyword, c_std_cpp_ext)                                               \
+    F(c_imaginary, "_Imaginary", keyword, c_std_cpp_ext)                                           \
     F(c_noreturn, "_Noreturn", keyword, c)                                                         \
     F(c_pragma, "_Pragma", keyword, c_cpp)                                                         \
     F(c_static_assert, "_Static_assert", keyword, c)                                               \
@@ -277,8 +295,8 @@ constexpr bool is_cpp_feature(Feature_Source source)
     F(kw_typedef, "typedef", keyword, c_cpp)                                                       \
     F(kw_typeid, "typeid", keyword, cpp)                                                           \
     F(kw_typename, "typename", keyword, cpp)                                                       \
-    F(kw_typeof, "typeof", keyword, c)                                                             \
-    F(kw_typeof_unqual, "typeof_unqual", keyword, c)                                               \
+    F(kw_typeof, "typeof", keyword, c_std_cpp_ext)                                                 \
+    F(kw_typeof_unqual, "typeof_unqual", keyword, c_std_cpp_ext)                                   \
     F(kw_union, "union", keyword, c_cpp)                                                           \
     F(kw_unsigned, "unsigned", keyword_type, c_cpp)                                                \
     F(kw_using, "using", keyword, cpp)                                                             \

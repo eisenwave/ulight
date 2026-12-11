@@ -554,15 +554,23 @@ std::optional<Token_Type> match_preprocessing_op_or_punc(std::u8string_view str,
 
 namespace {
 
-constexpr std::uint_fast8_t source_mask_all { 0b1111 };
-constexpr std::uint_fast8_t source_mask_standard_cpp { 0b1100 };
-constexpr std::uint_fast8_t source_mask_standard_c { 0b1010 };
-constexpr std::uint_fast8_t source_mask_standard_c_ext { 0b1011 };
+constexpr std::uint_fast8_t source_mask_standard_cpp {
+    Underlying(Feature_Source::cpp),
+};
+constexpr std::uint_fast8_t source_mask_extended_cpp {
+    Underlying(Feature_Source::cpp | Feature_Source::cpp_ext),
+};
+constexpr std::uint_fast8_t source_mask_standard_c {
+    Underlying(Feature_Source::c),
+};
+constexpr std::uint_fast8_t source_mask_extended_c {
+    Underlying(Feature_Source::c | Feature_Source::c_ext),
+};
 
 [[nodiscard]]
 bool feature_in_mask(Feature_Source source, std::uint_fast8_t mask)
 {
-    return ((mask >> Underlying(source)) & 1) != 0;
+    return (Underlying(source) & mask) != 0;
 }
 
 [[nodiscard]]
@@ -596,8 +604,8 @@ private:
     const std::uint_fast8_t feature_source_mask = //
         options.strict && c_or_cpp == Lang::c     ? source_mask_standard_c
         : options.strict && c_or_cpp == Lang::cpp ? source_mask_standard_cpp
-        : c_or_cpp == Lang::c                     ? source_mask_standard_c_ext
-                                                  : source_mask_all;
+        : c_or_cpp == Lang::c                     ? source_mask_extended_c
+                                                  : source_mask_extended_cpp;
 
 public:
     Highlighter(
