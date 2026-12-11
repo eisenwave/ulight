@@ -12,4 +12,5 @@ int main()
     void* p = nullptr;
     _BitInt(32) x = 0;
     _ExtInt(16) y = 0;
+    _Float32 z = 0;
 }
